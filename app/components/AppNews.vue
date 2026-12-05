@@ -1,5 +1,5 @@
 <template>
-  <div class="card dark:bg-gray-700 bg-slate-50" @click="openSite">
+  <div class="card dark:bg-gray-700 bg-slate-50">
     <NuxtLink :to="data.url" target="_blank">
       <div class="w-auto min-h-full rounded-xl ">
         <img v-if="data.urlToImage" :src="data.urlToImage" alt="" class="w-392 h-[260px] rounded-xl img-edit" />
@@ -37,23 +37,23 @@ import dayjs from 'dayjs';
 
 const props = defineProps({
   data: {
-    type: Object,    
-    Required: true,
-    // 배열 새로 생성
-    dafault: () => []
+    type: Object,
+    required: true,
+    default: () => ({})
   },
 })
 
-const website = computed(() => {  
+const website = computed(() => {
+  if (!props.data?.url) return ''
   try {
-    return props.data.url.split("https://").pop().split("/")[0] || ""
-  } catch (error) {
-   console.log(error)
-   return
+    return new URL(props.data.url).hostname
+  } catch {
+    return ''
   }
 })
-const logo = computed(() => {  
-  return `https://t2.gstatic.com/faviconV2?client=SOCIAL&type=FAVICON&fallback_opts=TYPE,SIZE,URL&url=https://${website.value}&size=16` 
+const logo = computed(() => {
+  if (!website.value) return '/logo_100.png'
+  return `https://t2.gstatic.com/faviconV2?client=SOCIAL&type=FAVICON&fallback_opts=TYPE,SIZE,URL&url=https://${website.value}&size=16`
 })
 
 </script>

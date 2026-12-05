@@ -32,7 +32,7 @@ export const useNewsStore = defineStore('newsStore',  {
           const cached = window.sessionStorage.getItem('vulture_news_cache')
           if (cached) {
             const parsed = JSON.parse(cached)
-            if (Array.isArray(parsed) && parsed.length > 0) {
+            if (Array.isArray(parsed) && parsed.length > 0 && typeof parsed[0] === 'object' && parsed[0] !== null) {
               this.news = parsed
               this.loading = false
               console.log('⚡ [SUCCESS] Loaded from SessionStorage cache:', this.news.length, 'items (Supabase API call BLOCKED!)')
@@ -50,13 +50,14 @@ export const useNewsStore = defineStore('newsStore',  {
       this.error = null
 
       try {
-        const data = await $fetch<NewsItem[]>('/api/news')
-        this.news = data
+        const raw = await $fetch<NewsItem[] | string>('/api/news')
+        const data = typeof raw === 'string' ? JSON.parse(raw) : raw
+        this.news = Array.isArray(data) ? data : []
         
         // Save to SessionStorage
-        if (Array.isArray(data) && data.length > 0) {
-          window.sessionStorage.setItem('vulture_news_cache', JSON.stringify(data))
-          console.log('💾 Saved to SessionStorage: vulture_news_cache (', data.length, 'items )')
+        if (this.news.length > 0) {
+          window.sessionStorage.setItem('vulture_news_cache', JSON.stringify(this.news))
+          console.log('💾 Saved to SessionStorage: vulture_news_cache (', this.news.length, 'items )')
         }
       } catch (error: any) {
         console.error('News fetch error:', error)

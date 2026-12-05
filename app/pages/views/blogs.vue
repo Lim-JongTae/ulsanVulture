@@ -52,8 +52,9 @@ input[type='checkbox'] {
   position: relative;   
   border: none;
   -webkit-appearance: none;
+  appearance: none;
   background: #948f8f;
-  outline: nont;
+  outline: none;
   width: 80px;
   height: 30px;
   border-radius: 20px;
@@ -73,6 +74,7 @@ input[type='checkbox']::before {
   box-shadow: 0 0.4rem 0.6rem -0.1rem rgba(0,0,0,0.1), 0 0.2rem 0.4rem -0.1rem rgba(0,0,0,0.06);
 }
 input:checked[type='checkbox']::before {
-  @apply bg-white left-14
+  background-color: #fff;
+  left: 3.5rem;
 }
 </style>
