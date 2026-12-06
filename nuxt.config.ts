@@ -95,7 +95,16 @@ export default defineNuxtConfig({
   ],
   colorMode: {
     classSuffix: ''
-  },  
+  },
+  fonts: {
+    defaults: {
+      subsets: ['korean', 'latin']
+    },
+    providers: {
+      fontsource: false,
+      bunny: false
+    }
+  },
   plugins: [
     '~/plugins/firebase.client.js'    
   ],

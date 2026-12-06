@@ -237,7 +237,7 @@ const anatomyRef = ref(null)
 
 const currentYear = new Date().getFullYear()
 const seasonYear = ref(currentYear)
-const activityYears = computed(() => currentYear - 2020)
+const activityYears = computed(() => currentYear - 2020 + 1)
 const activeAccordion = ref(0)
 
 const accordions = ref([
