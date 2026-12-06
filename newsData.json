@@ -492,7 +492,51 @@
     "urlToImage": "https://wimg.munhwa.com/news/cms/2025/12/23/news-p.v1.20251223.79ee855056b24c769d515514a902646a_P1.jpg",
     "publishedAt": "2025.12.23 07:47",
     "content": "울산시는 천연기념물이자 멸종위기 야생동물 Ⅱ급인 독수리를 주제로 한 체험형 생태교육 프로그램 ‘2026년 울산 독수리학교’ 참가자를 모집한다고 23일 밝혔다."
-  }
+  },
+  {
+      "id": 46, 
+      "name": "KBS뉴스", 
+      "author": "김예은 기자",
+      "title": "3,000㎞ 날아 서산으로…독수리들의 겨울나기",
+      "description": "충남 서산으로 향하는 개체가 늘었는데, 민관이 함께 준비한 '독수리 밥상' 덕분이라고 합니다.",
+      "url": "https://news.kbs.co.kr/news/pc/view/view.do?ncd=8451953",
+      "urlToImage": "https://news.kbs.co.kr/data/news/2026/01/06/20260106_DdRYax.png",
+      "publishedAt": "2026.01.06 21:57",
+      "content": "논과 들판이 드넓게 펼쳐진 충남 서산 천수만. 독수리들이 3m에 이르는 웅장한 날개를 펼치고 상공을 자유롭게 가릅니다."
+    },
+ {
+      "id": 47, 
+      "name": "울산MBC", 
+      "author": "앵커",
+      "title": "3,000Km 날라온 독수리... 울산에서 '겨울나기",
+      "description": "비교적 따뜻한 보금자리를 찾아 몽골에서 3천km를 넘게 날아오는 건데요.",
+      "url": "https://www.youtube.com/watch?v=9fXsGOjA_1U",
+      "urlToImage": "",
+      "publishedAt": "2026.01.07",
+      "content": "매년 겨울마다 울산을 찾는 독수리들이 올해도 태화강 삼호섬을 찾았습니다."
+    },
+   {
+      "id": 48, 
+      "name": "뉴스펭귄", 
+      "author": "우다영 기자",
+      "title": "독수리 사진 찍겠다고 멸종위기종 사체로 유인...징역형 가능",
+      "description": "전북 김제시 진봉면 심포리 일대, 겨울철 검독수리 촬영지로 알려진 지역에서 멸종위기 야생생물..",
+      "url": "https://www.newspenguin.com/news/articleView.html?idxno=21265",
+      "urlToImage": "https://cdn.newspenguin.com/news/photo/202602/21265_62955_306.jpg",
+      "publishedAt": "2026.02.24 11:59",
+      "content": "독수리 사진 찍겠다고 멸종위기종 사체로 유인...징역형 가능."
+    },
+    {
+      "id": 49, 
+      "name": "경남도민일보", 
+      "author": "표세호 기자",
+      "title": "5~6일 ‘독수리 보전 30년’ 이야기 담은 일곱 번째 고성독수리 생태축제",
+      "description": "고성군민이 30년 동안 벌여온 독수리 보전 이야기를 엮은 ‘고성독수리 생태축제’가 5~6일 열린다.",
+      "url": "https://www.idomin.com/news/articleView.html?idxno=2021259",
+      "urlToImage": "https://cdn.idomin.com/news/photo/202612/2021259_734991_3008.jpg",
+      "publishedAt": "2026.12.03 14:26",
+      "content": "고성군은 독수리가 찾아오는 시기를 맞아 ‘힐링해고성 반값여행’을 13일까지 연장해 운영한다."
+    }
   ]
  
 
