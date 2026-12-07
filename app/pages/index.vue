@@ -1,12 +1,14 @@
 <template>
   <div class="home px-4 sm:px-6 py-4">
-    <VultureSchoolModal ref="vultureSchoolModalRef" :popup-url="vultureSchoolUrl" />
-    <blog-post :post="welcomeScreen" />     
-    <div class="mt-2 mb-10 sm:mt-10 sm:mb-10">
+    <blog-post :post="welcomeScreen" />
+    <div class="mt-2 mb-10 sm:mt-10 sm:mb-10 text-center">
       <!-- <NuxtImg src="/notice.png" class="mx-auto rounded-2xl shadow-2xl hover:scale-105 transition-all" size="100vw sm:50vw md:600px" /> -->
-      <!-- <NuxtLink to="https://forms.gle/hhvh7FvVexCHbPJz7" target="_blank" >
-        <UButton class="mt-2 font-semibold text-xl" size="lg" @click="handleNotice"><img src="/logo_100.png" alt="" width="22">2026년 독수리학교 접수하기(클릭)</UButton>
-      </NuxtLink> -->
+      <NuxtLink to="https://ulsan-vulture-form.vercel.app" target="_blank" rel="noopener noreferrer">
+        <UButton class="mt-2 font-semibold text-xl" size="lg">
+          <img src="/one-eye.png" alt="" width="22">
+          2027년 독수리생태학교 접수하기(클릭)
+        </UButton>
+      </NuxtLink>
      
         <!-- <UButton 
           @click="endNotice"
@@ -199,9 +201,6 @@
 <script setup>
 const postStore = usePostStore()
 const cardStore = useGetCardStore()
-const runtimeConfig = useRuntimeConfig()
-const vultureSchoolUrl = runtimeConfig.public.vultureSchoolUrl
-const vultureSchoolModalRef = ref(null)
 
 useHead({
   script: [
