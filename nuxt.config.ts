@@ -78,7 +78,8 @@ export default defineNuxtConfig({
       appId: process.env.FIREBASE_APP_ID,
       measurementId: process.env.FIREBASE_MEASUREMENT_ID,
       vapiKey: process.env.FIREBASE_MESSAGE_KEY,
-      spreadsheetUrl: process.env.SHEET_URL
+      spreadsheetUrl: process.env.SHEET_URL,
+      vultureSchoolUrl: process.env.VULTURE_SCHOOL_URL || 'https://ulsan-vulture-form.vercel.app'
     }
    },
   modules: [

@@ -1,5 +1,6 @@
 <template>
-  <div class="home px-4 sm:px-6 py-4">   
+  <div class="home px-4 sm:px-6 py-4">
+    <VultureSchoolModal ref="vultureSchoolModalRef" :popup-url="vultureSchoolUrl" />
     <blog-post :post="welcomeScreen" />     
     <div class="mt-2 mb-10 sm:mt-10 sm:mb-10">
       <!-- <NuxtImg src="/notice.png" class="mx-auto rounded-2xl shadow-2xl hover:scale-105 transition-all" size="100vw sm:50vw md:600px" /> -->
@@ -198,6 +199,9 @@
 <script setup>
 const postStore = usePostStore()
 const cardStore = useGetCardStore()
+const runtimeConfig = useRuntimeConfig()
+const vultureSchoolUrl = runtimeConfig.public.vultureSchoolUrl
+const vultureSchoolModalRef = ref(null)
 
 useHead({
   script: [
