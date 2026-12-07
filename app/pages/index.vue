@@ -4,7 +4,7 @@
     <div class="mt-2 mb-10 sm:mt-10 sm:mb-10 text-center">
       <!-- <NuxtImg src="/notice.png" class="mx-auto rounded-2xl shadow-2xl hover:scale-105 transition-all" size="100vw sm:50vw md:600px" /> -->
       <NuxtLink to="https://ulsan-vulture-form.vercel.app" target="_blank" rel="noopener noreferrer">
-        <UButton class="mt-2 font-semibold text-xl" size="lg">
+        <UButton class="mt-2 font-semibold text-lg" size="lg">
           <img src="/one-eye.png" alt="" width="22">
           2027년 독수리생태학교 접수하기(클릭)
         </UButton>
