@@ -28,16 +28,16 @@
         <div class="col">
           <h3>NewsLetter <div class="underline"><span></span></div></h3>
           <div class="form1">
-            <MdiIcon icon="mdiMail" size="1.2rem" class="mr-3" />
+            <MdiIcon icon="mdiMail" size="1.2rem" preserveAspectRatio="xMidYMid meet" class="mr-3" />
             <!-- <span class="mr-3">noksek@hanmail.net</span> -->
             <a href="mailto:noksek@hanmail.com" class="mr-3 decoration-sky-500 hover:text-sky-500">noksek@hanmail.net</a>
-            <MdiIcon icon="mdiArrowRight" size="1.2rem" />
+            <MdiIcon icon="mdiArrowRight" size="1.2rem" preserveAspectRatio="xMidYMid meet" />
           </div>          
           <div class="social-icons">
-            <a><NuxtLink href="#"><MdiIcon icon="mdiYoutube" class="icon" /></NuxtLink></a>
-            <a><NuxtLink href="#"><MdiIcon icon="mdiTwitter" class="icon" /></NuxtLink></a>
-            <a><NuxtLink href="#"><MdiIcon icon="mdiInstagram" class="icon" /></NuxtLink></a>
-            <a><NuxtLink href="#"><MdiIcon icon="mdiLinkedin" class="icon" /></NuxtLink></a>
+            <NuxtLink to="#"><MdiIcon icon="mdiYoutube" preserveAspectRatio="xMidYMid meet" class="icon" /></NuxtLink>
+            <NuxtLink to="#"><MdiIcon icon="mdiTwitter" preserveAspectRatio="xMidYMid meet" class="icon" /></NuxtLink>
+            <NuxtLink to="#"><MdiIcon icon="mdiInstagram" preserveAspectRatio="xMidYMid meet" class="icon" /></NuxtLink>
+            <NuxtLink to="#"><MdiIcon icon="mdiLinkedin" preserveAspectRatio="xMidYMid meet" class="icon" /></NuxtLink>
           </div>
         </div>
       </div>
