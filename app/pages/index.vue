@@ -227,8 +227,9 @@ useSeoMeta({
   ogTitle: '울산 독수리 학교 | Ulsan Vulture School',
   description: '몽골 고원에서 3,400km를 날아온 겨울 철새 독수리(Cinereous Vulture)들의 고귀한 생존 여정. 태화강 독수리학교와 실시간 생태 모니터링 정보를 전합니다.',
   ogDescription: '몽골 고원에서 3,400km를 날아온 겨울 철새 독수리(Cinereous Vulture)들의 고귀한 생존 여정.',
-  ogImage: 'https://울산독수리.com/og_2.jpg',
-  ogUrl: 'https://울산독수리.com',
+  ogImage: 'https://xn--iq1bz5i5vggpbc3k.com/og_2.jpg',
+  ogUrl: 'https://xn--iq1bz5i5vggpbc3k.com',
+  twitterImage: 'https://xn--iq1bz5i5vggpbc3k.com/og_2.jpg',
   twitterCard: 'summary_large_image'
 })
 
