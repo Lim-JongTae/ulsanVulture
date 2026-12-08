@@ -33,12 +33,12 @@ export default defineNuxtConfig({
         },
         { property: 'og:title', content: '울산독수리.com - 태화강 독수리 월동 및 생태학교' },
         { property: 'og:description', content: '천연기념물 독수리 보호 및 녹색에너지 생태 교육 시민 공동체 활동' },
-        { property: 'og:image', content: 'https://울산독수리.com/og_2.jpg' },
-        { property: 'og:url', content: 'https://울산독수리.com' },
+        { property: 'og:image', content: 'https://xn--iq1bz5i5vggpbc3k.com/og_2.jpg' },
+        { property: 'og:url', content: 'https://xn--iq1bz5i5vggpbc3k.com' },
         { property: 'og:type', content: 'website' }
       ],
       link: [
-        { rel: 'canonical', href: 'https://울산독수리.com' },
+        { rel: 'canonical', href: 'https://xn--iq1bz5i5vggpbc3k.com' },
         {
           rel: 'manifest',
           href: '/manifest.webmanifest'
