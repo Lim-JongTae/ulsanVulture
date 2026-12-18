@@ -58,7 +58,7 @@ const editBlog = () => {
 
 const deletePost = async () => {
   if (!props.post || !props.post.blogID) {
-    console.log('삭제할 PostID가 없습니다.', error)
+    console.log('삭제할 PostID가 없습니다.')
     return
   }
   if (confirm('정말 삭제하시겠습니까?')) {

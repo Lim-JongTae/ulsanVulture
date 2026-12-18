@@ -1,6 +1,6 @@
 <template>
   <div>   
-    <blog-cover-preview v-show="cardStore.blogPhotoPreview" />  
+    <blog-cover-preview v-if="cardStore.blogPhotoPreview && cardStore.blogPhotoFileURL" />  
     <LoadingView v-show="loading" />
     <div class="create-post">
       <div class="container">
@@ -33,7 +33,7 @@
                 id="dis"
                 icon="i-heroicons-eye" 
                 class="preview button" 
-                disabled = disabled
+                :disabled="!cardStore.blogPhotoFileURL"
                 :class="buttonClass"
                 @click="openPreview"
               >
@@ -110,11 +110,8 @@
   // import 'quill/dist/quill.core.css'
   // import 'quill/dist/quill.snow.css'  
   const router = useRouter()
-  const postStore = usePostStore()   
   const userStore = useUsersStore()  
   const cardStore = useGetCardStore()
-  const { blogPhotoName } = storeToRefs(postStore)  
-  const dataDocs = ref[null]
   const body = ref("")
   const downloadURL = ref(null)
   const error = ref(null) 
@@ -126,84 +123,73 @@
   const buttonClass = computed(() => {
     return {'button-inactive': !cardStore.blogPhotoFileURL}
   })
-  const imageHandle = (file, Editor, cursorLocation, resetUploader) => {
-    console.log('imageHandel')
+  const imageHandle = async (imgFile, Editor, cursorLocation, resetUploader) => {
     const { $storage } = useNuxtApp()    
-    const docRef = ref1($storage, `documents/BlogCoverPhotos/${file.name}`)
-    // console.log('docrefimgeHandle',docRef)
-    uploadBytes(docRef, file).then((snapshot) => {          
-          console.log('snapshot',snapshot)                                     
-      },      
-    (error) => {
-      console.log(error)
-    }, async ()=> {
-      const downloadURL = await docRef.getDownloadURL()
-      Editor.insertEmbed(cursorLocation, 'image', downloadURL)
+    const docRef = ref1($storage, `documents/BlogCoverPhotos/${Date.now()}_${imgFile.name}`)
+    try {
+      const snapshot = await uploadBytes(docRef, imgFile)
+      const url = await getDownloadURL(snapshot.ref)
+      Editor.insertEmbed(cursorLocation, 'image', url)
       resetUploader()
+    } catch (err) {
+      console.log(err)
     }
-    )
   }
-   const uploadBlog = async ()=> {        
+  const uploadBlog = async () => {
     const { $storage, $db } = useNuxtApp()
-    if (blogTitle.value.length !== 0 && blogHTML.value.length !== 0) {  
-      loading.value = true          
-      if (file.value)  {        
-        const docRef = ref1($storage, `documents/BlogCoverPhotos/${postStore.blogPhotoName}`)        
-        console.log('docref',docRef)
-        try {     
-          const snapshot = await uploadBytes(docRef, file.value)
-          // console.log('snapshot',snapshot)
-          const downloadURL = await getDownloadURL(snapshot.ref) 
-          const timestamp = Date.now()
-          const dataBase = doc(collection($db, 'blogPosts'))
-          // console.log('dataBase',dataBase)          
-          await setDoc(dataBase, {
-            blogID: dataBase.id,            
-            blogHTML: blogHTML.value,
-            blogCoverPhoto: downloadURL,
-            blogCoverPhotoName: blogCoverPhotoName.value,
-            blogTitle: blogTitle.value,
-            profileId: pId.value,
-            date: timestamp 
-          })                 
-          // console.log('documebnt', dataBase)    
-          await cardStore.getPost()
-          loading.value = false          
-          toast.add({
-            title: "블로그 등록 성공",
-            color: "green",
-            background: "green",
-            timeout: 2500,
-            callback: () => {
-              navigateTo('/views/blogs') 
-            }
-          })   
-          reloadNuxtApp({
-            path: "/views/blogs",
-            persistState: true
-          })
-          return
-        } catch (error) {
-          console.log('dbError',error)
-          loading.value = false
-        }                             
-      }      
+    if (!blogTitle.value?.trim() || !blogHTML.value?.trim()) {
+      error.value = true
+      toast.add({
+        title: "블로그 제목과 내용을 입력하세요",
+        color: "red",
+        timeout: 2500,
+      })
+      return
+    }
+    if (!file.value) {
       error.value = true
       errorMsg.value = "업로드할 사진을 입력해 주세요!"
       setTimeout(() => {
         error.value = false
       }, 4000)
-      return        
-      }
-      error.value = true
-      toast.add({
-        title: "블로그 제목과 내용을 입력하세요",
-        color: "red",
-        background: "red",
-        timeout: 2500,  
+      return
+    }
+    loading.value = true
+    try {
+      // unique file name so an existing post's cover is never overwritten
+      const uniqueFileName = `${Date.now()}_${file.value.name}`
+      const docRef = ref1($storage, `documents/BlogCoverPhotos/${uniqueFileName}`)
+      const snapshot = await uploadBytes(docRef, file.value)
+      const downloadURL = await getDownloadURL(snapshot.ref)
+      const dataBase = doc(collection($db, 'blogPosts'))
+      await setDoc(dataBase, {
+        blogID: dataBase.id,
+        blogHTML: blogHTML.value,
+        blogCoverPhoto: downloadURL,
+        blogCoverPhotoName: uniqueFileName,
+        blogTitle: blogTitle.value,
+        profileId: pId.value,
+        date: Date.now()
       })
-    return
-    }   
+      await cardStore.getPost()
+      cardStore.resetBlogState()
+      toast.add({
+        title: "블로그 등록 성공",
+        color: "green",
+        timeout: 2500,
+      })
+      await navigateTo('/views/blogs')
+    } catch (err) {
+      console.log('dbError', err)
+      toast.add({
+        title: "블로그 등록 중 오류가 발생했습니다.",
+        color: "red",
+        timeout: 2500,
+      })
+    } finally {
+      loading.value = false
+    }
+  }
   const openPreview = () => {
     cardStore.openPhotoPreview()
   }
@@ -230,14 +216,15 @@
       cardStore.newBlogPost(value)
     }
   })  
-  const fileChange = (event) => {         
-    file.value = event.target.files[0]            
-    cardStore.fileNameChange(file.value.name) 
-    cardStore.createFileURL(URL.createObjectURL(file.value))    
+  const fileChange = (event) => {
+    const selectedFile = event.target.files?.[0]
+    if (!selectedFile) return
+    file.value = selectedFile
+    cardStore.fileNameChange(selectedFile.name)
+    cardStore.createFileURL(URL.createObjectURL(selectedFile))
   }
   onMounted(() => {
-    const getDis = document.getElementById('dis')
-    getDis.removeAttribute('disabled')   
+    cardStore.resetBlogState()
   })
  
  
