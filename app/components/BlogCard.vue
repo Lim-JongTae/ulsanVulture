@@ -27,20 +27,25 @@ const router = useRouter()
 const route = useRoute()
 const cardRef = ref(null)
 
+let observer = null
 onMounted(() => {
   if (process.client && cardRef.value) {
-    const observer = new IntersectionObserver((entries) => {
+    observer = new IntersectionObserver((entries) => {
       entries.forEach((entry) => {
-        if (entry.isIntersecting) {
+        if (entry.isIntersecting && cardRef.value) {
           cardRef.value.classList.remove('scale-85', 'opacity-0')
           cardRef.value.classList.add('scale-100', 'opacity-100')
+          observer?.unobserve(entry.target)
         }
       })
     }, {
-      threshold: 0.1
+      threshold: 0.01
     })
     observer.observe(cardRef.value)
   }
+})
+onBeforeUnmount(() => {
+  observer?.disconnect()
 })
 const props = defineProps({
   post: {

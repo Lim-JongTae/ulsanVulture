@@ -11,7 +11,9 @@ export const useGetCardStore = defineStore('cardStore', () => {
   const blogPhotoPreview= ref(null)    
   const editPost= ref(null)  
   const blogID = ref(null)  
-  let lastVisible = ref(null)
+  let lastVisible = null
+  const hasMore = ref(true)
+  const loadingMore = ref(false)
   let userCount = ref(0)
 
   function filterBlogPost(id) {
@@ -68,12 +70,15 @@ export const useGetCardStore = defineStore('cardStore', () => {
       const first = query(collection($db, "blogPosts"),orderBy("date", "desc"), limit(4));            
       const documentSnapshots = await getDocs(first);  
       
-      if (documentSnapshots.docs.length > 0) {
-        lastVisible.value = documentSnapshots.docs[documentSnapshots.docs.length - 1];
-      }
       documentSnapshots.forEach((docSnap) => {
         upsertPost(normalizePost(docSnap))
       });  
+      if (!lastVisible && documentSnapshots.docs.length > 0) {
+        lastVisible = documentSnapshots.docs[documentSnapshots.docs.length - 1];
+      }
+      if (documentSnapshots.docs.length < 4 && blogPosts.value.length <= documentSnapshots.docs.length) {
+        hasMore.value = false;
+      }
       
       postLoaded.value = true;
       // console.log('Final blogPosts:', blogPosts.value);
@@ -83,38 +88,40 @@ export const useGetCardStore = defineStore('cardStore', () => {
     }
   }
   const getNext = async () => {
-    if (!lastVisible.value) return
+    if (loadingMore.value || !hasMore.value) return
+    if (!lastVisible) {
+      if (blogPosts.value.length === 0) {
+        await getPost()
+      } else {
+        hasMore.value = false
+      }
+      return
+    }
     const { $db } = useNuxtApp();
+    loadingMore.value = true
     try {      
       const next = query(collection($db, "blogPosts"),
         orderBy("date", "desc"),
-        startAfter(lastVisible.value),
+        startAfter(lastVisible),
         limit(4));
-        const dbResults = await getDocs(next);  // Fetch more documents as needed
-        // console.log("last next", lastVisible.value);  
-      dbResults.forEach((doc) => {        
-        if (!blogPosts.value.some((post) => post.blogID === doc.id)) {          
-          const data = {
-            blogID: doc.id,  // Use doc.id for the document ID
-            blogHTML: doc.data().blogHTML,
-            blogCoverPhoto: doc.data().blogCoverPhoto,
-            blogTitle: doc.data().blogTitle,
-            blogDate: doc.data().date,
-            blogCoverPhotoName: doc.data().blogCoverPhotoName,
-            blogPhotoFileURL: doc.data().blogCoverPhoto,
-          };          
-          blogPosts.value.push(data);         
-        }
-      });  
+      const dbResults = await getDocs(next);
+      dbResults.forEach((docSnap) => {
+        upsertPost(normalizePost(docSnap))
+      });
       if (dbResults.docs.length > 0) {
-        lastVisible.value = dbResults.docs[dbResults.docs.length - 1];
+        lastVisible = dbResults.docs[dbResults.docs.length - 1];
+      }
+      if (dbResults.docs.length < 4) {
+        hasMore.value = false;
       }
       
       postLoaded.value = true;
-      // console.log('Final blogPosts:', blogPosts.value);
     } 
     catch (error) {
       console.log("Error fetching posts:", error);
+    }
+    finally {
+      loadingMore.value = false;
     }
   }
   
@@ -183,6 +190,8 @@ export const useGetCardStore = defineStore('cardStore', () => {
     getPost,   
     blogID,  
     postLoaded, 
+    hasMore,
+    loadingMore,
     blogPosts, 
     blogHTML,      
     blogTitle, 
