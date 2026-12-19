@@ -40,14 +40,19 @@
         <div class="blog-cards">
           <blog-card 
             :post="post" 
-            v-for="(post, index) in cardStore.blogPosts" 
-            :key="index" 
-            class="fade-in-up"
-            :class="`delay-${(index % 4) * 100}`"
+            v-for="post in cardStore.blogPosts" 
+            :key="post.blogID" 
           />
         </div>
         <div class="text-center">
-          <UButton class="mt-10 hover:scale-105 transition-transform fade-in-up" @click="handleClick">더 보기</UButton>
+          <UButton
+            v-if="cardStore.hasMore"
+            :loading="cardStore.loadingMore"
+            :disabled="cardStore.loadingMore"
+            class="mt-10 hover:scale-105 transition-transform"
+            @click="handleClick"
+          >더 보기</UButton>
+          <p v-else-if="cardStore.blogPosts.length > 0" class="mt-10 text-sm text-stone-500">모든 게시글을 불러왔습니다.</p>
         </div>
       </div>
     </div>                 

@@ -1,10 +1,10 @@
 <template>
-  <div v-if="data" class="post-view">
+  <div v-if="post" class="post-view">
     <div class="container quillWrapper">     
-      <h2>{{ data[0].blogTitle }}</h2>
-      <h4>게시일: {{ new Date(data[0].blogDate).toLocaleString('ko-KR', {dateStyle: 'long' })}}</h4>
-      <img :src="data[0].blogCoverPhoto" alt="Cover Photo" />
-      <div class="post-content ql-editor" v-html="data[0].blogHTML"></div>
+      <h2>{{ post.blogTitle }}</h2>
+      <h4>게시일: {{ new Date(post.blogDate).toLocaleString('ko-KR', {dateStyle: 'long' })}}</h4>
+      <img :src="post.blogCoverPhoto" alt="Cover Photo" />
+      <div class="post-content ql-editor" v-html="post.blogHTML"></div>
     </div>
     <div class="text-center">
       <UButton to="/views/blogs" icon="i-heroicons-receipt-refund-16-solid">되돌아가기</UButton>
@@ -18,12 +18,10 @@ definePageMeta({
 })
   const route = useRoute()
 
-  const data = ref(null)
+  const post = ref(null)
   const cardStore = useGetCardStore()
   onMounted(async() => {
-    data.value = await cardStore.blogPosts.filter((post) => {
-      return post.blogID === route.params.id      
-    })
+    post.value = await cardStore.fetchPostById(String(route.params.id))
   })
 </script>
 

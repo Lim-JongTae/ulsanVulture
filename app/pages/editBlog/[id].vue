@@ -1,6 +1,6 @@
 <template>
   <div>   
-    <blog-cover-preview v-show="cardStore.blogPhotoPreview" />  
+    <blog-cover-preview v-if="cardStore.blogPhotoPreview && cardStore.blogPhotoFileURL" />  
     <LoadingView v-show="loading" />
     <div class="create-post">
       <div class="container">
@@ -33,7 +33,7 @@
               id="dis"
               icon="i-heroicons-eye" 
               class="preview button" 
-              disabled 
+              :disabled="!blogPhotoFileURL"
               :class="buttonClass"
               @click="openPreview"
              >
@@ -46,7 +46,11 @@
           </div>
           </div>          
         </div>
-        <ClientOnly>
+        <div v-if="notFound" class="text-center py-20">
+          <p class="mb-6">게시글을 찾을 수 없습니다.</p>
+          <UButton to="/views/blogs">목록으로 돌아가기</UButton>
+        </div>
+        <ClientOnly v-else-if="isLoaded">
           <QuillEditor 
             :options="options" 
             v-model:content="blogHTML"             
@@ -55,7 +59,7 @@
           />      
         </ClientOnly>
       </div>
-      <div class="blog-actions">
+      <div class="blog-actions" v-if="isLoaded">
         <UButton @click="updateBlog" class="button">수정하기</UButton>
         <NuxtLink class="link-button" :to="`/viewEdit/${routeID}`"><UButton class="mt-8">미리보기 변경</UButton></NuxtLink>
       </div>
@@ -110,127 +114,102 @@ definePageMeta({
   // import 'quill/dist/quill.core.css'
   // import 'quill/dist/quill.snow.css'  
   const route = useRoute()
-  const router = useRouter();
-  const postStore = usePostStore()   
-  const userStore = useUsersStore()  
-  const cardStore = useGetCardStore()   
+  const cardStore = useGetCardStore()
+  const userStore = useUsersStore()
   const { blogPhotoFileURL, blogPhotoName } = storeToRefs(cardStore)
-  const dataDocs = ref[null]
-  const body = ref("")
-  const downloadURL = ref(null)
-  const error = ref(null) 
-  const errorMsg = ref(null)     
-  const file = ref(null)  
+  const error = ref(null)
+  const errorMsg = ref(null)
+  const file = ref(null)
   const toast = useToast()
   const loading = ref(false)
   const routeID = ref(null)
   const currnetBlog = ref(null)
+  const isLoaded = ref(false)
+  const notFound = ref(false)
 
   const buttonClass = computed(() => {
-    return {'button-inactive': !blogPhotoFileURL} 
+    return {'button-inactive': !blogPhotoFileURL.value}
   })
-  onMounted(async() => {
-    routeID.value = route.params.id    
-    currnetBlog.value = await cardStore.blogPosts.filter((post) => {
-      return post.blogID === routeID.value
-    })
-    cardStore.setBlogState(currnetBlog.value[0])     
-    const getDis = document.getElementById('dis')
-    if (blogPhotoName) {
-      getDis.removeAttribute('disabled')      
-    }
-  })
-  // onBeforeUnmount(() => {
-  //   cardStore.editPost.value = false
-  // })
-  const imageHandle = (file, Editor, cursorLocation, resetUploader) => {
-    // console.log('imageHandel')
-    const { $storage } = useNuxtApp()    
-    const docRef = ref1($storage, `documents/BlogCoverPhotos/test/${file.name}`)
-    // console.log('docrefimgeHandle',docRef)
-    uploadBytes(docRef, file).then((snapshot) => {          
-      console.Console('snapshot',snapshot)
-      },      
-    (error) => {
-      console.log(error)
-    }, async ()=> {
-      const downloadURL = await docRef.getDownloadURL()
-      Editor.insertEmbed(cursorLocation, 'image', downloadURL)
-      resetUploader()
-    }
-    )
-  }
-   const updateBlog = async (id, updates)=> {        
-    const { $storage, $db } = useNuxtApp()
-    const dataBase = doc($db, 'blogPosts', routeID.value)    
-    if (blogTitle.value.length !== 0 && blogHTML.value.length !== 0) {  
-      if (file.value)  {        
-        loading.value = true          
-        const docRef = ref1($storage, `documents/BlogCoverPhotos/${postStore.blogPhotoName}`)        
-        console.log('docref',docRef)
-        try {     
-          const snapshot = await uploadBytes(docRef, file.value)
-          console.log('snapshot',snapshot)
-          const downloadURL = await getDownloadURL(snapshot.ref) 
-          const timestamp = Date.now()
-                
-          // const dataBase = doc(collection($db, 'blogPosts'))
-          const dataBase = doc(collection($db, 'blogPosts'))
-          // console.log('dataBase',dataBase)          
-          await setDoc(dataBase, {
-            blogID: dataBase.id,            
-            blogHTML: blogHTML.value,
-            blogCoverPhoto: downloadURL,
-            blogCoverPhotoName: blogCoverPhotoName.value,
-            blogTitle: blogTitle.value,
-            profileId: pId.value,
-            date: timestamp 
-          })                 
-          console.log('documebnt', dataBase)    
-          await cardStore.getPost()
-          loading.value = false               
-          return
-        } catch (error) {
-          console.log('dbError',error)
-          loading.value = false
-        }                             
-      }   
-      loading.value = true          
-      await updateDoc(dataBase,{
-        blogHTML: blogHTML.value,
-        blogTitle: blogTitle.value       
-      })
-      await cardStore.updatePost(routeID)         
-      toast.add ({
-            title: "블로그를 성공적으로 수정하였습니다.",
-            color: "green",
-            background: "black",
-            timeout: 3000,
-            callback: () => {
-              navigateTo("/views/blogs/")               
-            }
-          })     
-      loading.value = false  
-      reloadNuxtApp({
-        path: "/views/blogs/",
-        persistState: true
-      })
+  onMounted(async () => {
+    routeID.value = String(route.params.id)
+    loading.value = true
+    const post = await cardStore.fetchPostById(routeID.value)
+    if (!post) {
+      notFound.value = true
+      error.value = true
+      errorMsg.value = '게시글을 찾을 수 없습니다.'
+      loading.value = false
       return
-      }
+    }
+    currnetBlog.value = post
+    cardStore.setBlogState(post)
+    isLoaded.value = true
+    loading.value = false
+  })
+  const imageHandle = async (imgFile, Editor, cursorLocation, resetUploader) => {
+    const { $storage } = useNuxtApp()
+    const docRef = ref1($storage, `documents/BlogCoverPhotos/${Date.now()}_${imgFile.name}`)
+    try {
+      const snapshot = await uploadBytes(docRef, imgFile)
+      const url = await getDownloadURL(snapshot.ref)
+      Editor.insertEmbed(cursorLocation, 'image', url)
+      resetUploader()
+    } catch (err) {
+      console.log(err)
+    }
+  }
+  const updateBlog = async () => {
+    const { $storage, $db } = useNuxtApp()
+    if (!blogTitle.value?.trim() || !blogHTML.value?.trim()) {
       error.value = true
       toast.add({
         title: "블로그 제목과 내용을 입력하세요",
         color: "red",
-        background: "black",
-        timeout: 1500,  
+        timeout: 1500,
       })
-    return
-    }   
-    const fileChange = (event) => {         
-    file.value = event.target.files[0]            
-    cardStore.fileNameChange(file.value.name) 
-    cardStore.createFileURL(URL.createObjectURL(file.value))     
-  } 
+      return
+    }
+    loading.value = true
+    try {
+      const dataBase = doc($db, 'blogPosts', routeID.value)
+      const updatePayload = {
+        blogHTML: blogHTML.value,
+        blogTitle: blogTitle.value
+      }
+      if (file.value) {
+        // unique name: never overwrite or delete shared existing storage objects
+        const uniqueFileName = `${Date.now()}_${file.value.name}`
+        const docRef = ref1($storage, `documents/BlogCoverPhotos/${uniqueFileName}`)
+        const snapshot = await uploadBytes(docRef, file.value)
+        updatePayload.blogCoverPhoto = await getDownloadURL(snapshot.ref)
+        updatePayload.blogCoverPhotoName = uniqueFileName
+      }
+      await updateDoc(dataBase, updatePayload)
+      await cardStore.updatePost(routeID.value)
+      toast.add({
+        title: "블로그를 성공적으로 수정하였습니다.",
+        color: "green",
+        timeout: 3000,
+      })
+      await navigateTo("/views/blogs/")
+    } catch (err) {
+      console.log('updateError', err)
+      toast.add({
+        title: "블로그 수정 중 오류가 발생했습니다.",
+        color: "red",
+        timeout: 3000,
+      })
+    } finally {
+      loading.value = false
+    }
+  }
+  const fileChange = (event) => {
+    const selectedFile = event.target.files?.[0]
+    if (!selectedFile) return
+    file.value = selectedFile
+    cardStore.fileNameChange(selectedFile.name)
+    cardStore.createFileURL(URL.createObjectURL(selectedFile))
+  }
   const openPreview = () => {
     cardStore.openPhotoPreview()
   }
@@ -301,7 +280,7 @@ button, .link-button  {
   padding: 10px 25px 60px;
 }
 .invisible {
-  opacity: 0.8 !important;  
+  opacity: 0 !important;  
 }
 .err-message {
   width: 100%;

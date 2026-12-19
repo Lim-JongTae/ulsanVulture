@@ -1,11 +1,10 @@
 <template>
   <div v-if="currentBlog" class="mt-10">    
-    dd
    <div class="post-view noosans-font">
      <div class="container">
-       <h2>{{ currentBlog[0].blogTitle }}</h2>
-       <img :src="currentBlog[0].blogCoverPhoto" alt="cover photo">
-       <div class="post-content " v-html="currentBlog[0].blogHTML"></div>
+       <h2>{{ currentBlog.blogTitle }}</h2>
+       <img :src="currentBlog.blogCoverPhoto" alt="cover photo">
+       <div class="post-content " v-html="currentBlog.blogHTML"></div>
      </div>
      <div class="text-center">
        <UButton size="sm" to="/views/blogs" icon="i-heroicons-receipt-refund-16-solid">되돌아가기</UButton>      
@@ -25,10 +24,7 @@ definePageMeta({
 const currentBlog = ref(null)
 const id = ref(route.params.id )
  onMounted(async() => {
-  currentBlog.value  = await cardStore.blogPosts.filter((post) => {
-    return post.blogID === route.params.id         
-  })
-  console.log('current', currentBlog.value[0].blogTitle )
+  currentBlog.value = await cardStore.fetchPostById(String(route.params.id))
   }) 
 </script>
 

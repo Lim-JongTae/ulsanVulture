@@ -3,12 +3,19 @@
     <div class="blog-cards container">
       <div class="toggle-edit mt-30" v-show="userStore.pAdmin">
         <span>편집하기</span>
-        <input type="checkbox" v-model="cardStore.editPost" @click="!cardStore.editPost"/>
+        <input type="checkbox" v-model="cardStore.editPost"/>
       </div>
-      <BlogCard :post="post" v-for="(post, index) in blogPosts" :key="index" class="mt-6" />
+      <BlogCard :post="post" v-for="(post, index) in blogPosts" :key="post.blogID" class="mt-6" />
     </div>   
     <div class="text-center">
-      <UButton class="mt-10" @click="handleClick">더 보기</UButton>
+      <UButton
+        v-if="cardStore.hasMore"
+        :loading="cardStore.loadingMore"
+        :disabled="cardStore.loadingMore"
+        class="mt-10"
+        @click="handleClick"
+      >더 보기</UButton>
+      <p v-else-if="blogPosts.length > 0" class="mt-10 text-sm text-stone-500">모든 게시글을 불러왔습니다.</p>
     </div>
   </div>
 </template>

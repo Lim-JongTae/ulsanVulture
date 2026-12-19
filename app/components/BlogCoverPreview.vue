@@ -3,7 +3,7 @@
     <div class="modal" ref="modal">
       <div class="modal-content">
         <UIcon name='i-heroicons-x-circle-16-solid' @click="closePreview" class="icon" />
-        <NuxtImg :src="blogCoverPhoto" class="img" />        
+        <NuxtImg v-if="blogCoverPhoto" :src="blogCoverPhoto" class="img" />        
       </div>
     </div>
   </div>
